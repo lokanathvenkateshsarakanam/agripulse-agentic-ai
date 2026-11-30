@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriPulse AI — Multi-Agent Climate, Market Risk &amp; Pest Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#ag-grad)" />
+            <path
+              d="M18 27V15M18 15C18 10.5 22 8.5 26 9C25.5 13 23 16 18 15ZM18 18C18 13.5 14 11.5 10 12C10.5 16 13 19 18 18Z"
+              stroke="#071510"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="18" cy="27" r="2" fill="#071510" />
+            <defs>
+              <linearGradient id="ag-grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#4ADE80" />
+                <stop offset="1" stop-color="#2DD4BF" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            AgriPulse <span class="badge-agentic">Multi-Agent AI</span>
+          </div>
+          <p class="brand-sub">Climate Intelligence • Market Risk &amp; Profit • Pest IPM Advisory</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="weather-source-pill" title="Live climate data source">
+          <span class="dot live"></span>
+          <span>Open-Meteo + Agent Engine</span>
+        </div>
+        <button class="btn btn-ghost" id="btn-export-report" title="Download Farm Advisory Report (Markdown)">
+          Export Plan
+        </button>
+        <button class="btn btn-ghost" id="btn-api-settings" title="Optional Gemini API Key Settings">
+          AI Engine
+        </button>
+        <button class="btn btn-icon" id="btn-theme-toggle" title="Toggle light/dark theme" aria-label="Toggle theme">
+          ☀
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Farm Mission Control + Agentic Reasoning Trace -->
+      <aside class="sidebar">
+        <section class="card control-card">
+          <div class="card-header">
+            <h2>Farm Mission Input</h2>
+            <span class="chip">Step 1</span>
+          </div>
+
+          <form id="mission-form" class="mission-form">
+            <div class="field">
+              <label for="input-location">Location / Region</label>
+              <div class="input-row">
+                <input
+                  id="input-location"
+                  type="text"
+                  value="Nashik, India"
+                  placeholder="City, district, or region (e.g., Fresno, CA)"
+                  required
+                />
+                <button type="button" class="btn btn-subtle" id="btn-detect-geo" title="Use browser geolocation">
+                  Locate
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="input-crop">Target Crop (or type any crop)</label>
+              <input
+                id="input-crop"
+                type="text"
+                list="crop-options"
+                value="Tomato"
+                placeholder="e.g., Tomato, Rice, Wheat, Onion, Cotton..."
+                required
+              />
+              <datalist id="crop-options"></datalist>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="input-acreage">Land Area (Acres)</label>
+                <input id="input-acreage" type="number" min="0.5" max="5000" step="0.5" value="5" required />
+              </div>
+              <div class="field">
+                <label for="input-currency">Currency</label>
+                <select id="input-currency">
+                  <option value="USD">USD ($)</option>
+                  <option value="INR" selected>INR (₹)</option>
+                  <option value="EUR">EUR (€)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="input-soil">Soil Type</label>
+                <select id="input-soil">
+                  <option value="loam" selected>Loamy (Balanced)</option>
+                  <option value="clay">Clay / Black Cotton</option>
+                  <option value="sandy">Sandy / Light</option>
+                  <option value="silty">Silty / Alluvial</option>
+                  <option value="red">Red Laterite</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="input-risk">Market Risk Appetite</label>
+                <select id="input-risk">
+                  <option value="conservative">Conservative (Low Risk)</option>
+                  <option value="balanced" selected>Balanced</option>
+                  <option value="aggressive">Aggressive (High ROI)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="input-symptoms">Observed Pest / Crop Symptoms (Optional)</label>
+              <input
+                id="input-symptoms"
+                type="text"
+                placeholder="e.g., dark leaf spots, curled leaves, whiteflies..."
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="btn-run-agents">
+              <span class="spark">✦</span> Launch Multi-Agent Analysis
+            </button>
+          </form>
+
+          <div class="presets">
+            <span class="presets-label">Quick Scenarios:</span>
+            <div class="preset-chips">
+              <button type="button" class="preset-chip" data-loc="Nashik, India" data-crop="Tomato" data-soil="loam" data-risk="balanced" data-sym="dark concentric spots on lower leaves">
+                Nashik • Tomato
+              </button>
+              <button type="button" class="preset-chip" data-loc="Ludhiana, India" data-crop="Wheat" data-soil="silty" data-risk="conservative" data-sym="yellow stripes on leaves">
+                Punjab • Wheat
+              </button>
+              <button type="button" class="preset-chip" data-loc="Fresno, California" data-crop="Cotton" data-soil="clay" data-risk="aggressive" data-sym="sticky honeydew and white insects">
+                Fresno • Cotton
+              </button>
+              <button type="button" class="preset-chip" data-loc="Guntur, India" data-crop="Chili" data-soil="clay" data-risk="balanced" data-sym="upward leaf curling">
+                Guntur • Chili
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Agentic AI Orchestration Pipeline -->
+        <section class="card trace-card">
+          <div class="card-header">
+            <h2>Agentic Reasoning Trace</h2>
+            <span class="chip chip-live" id="trace-status-chip">Idle</span>
+          </div>
+
+          <div class="agent-roster" id="agent-roster">
+            <div class="agent-node" data-agent="orchestrator">
+              <span class="agent-dot"></span>
+              <div>
+                <strong>Orchestrator</strong>
+                <small>Plans &amp; resolves trade-offs</small>
+              </div>
+            </div>
+            <div class="agent-node" data-agent="climate">
+              <span class="agent-dot"></span>
+              <div>
+                <strong>Climate Agent</strong>
+                <small>Live weather &amp; GDD fit</small>
+              </div>
+            </div>
+            <div class="agent-node" data-agent="market">
+              <span class="agent-dot"></span>
+              <div>
+                <strong>Market Risk Agent</strong>
+                <small>Profit &amp; stress tests</small>
+              </div>
+            </div>
+            <div class="agent-node" data-agent="pest">
+              <span class="agent-dot"></span>
+              <div>
+                <strong>Pest IPM Agent</strong>
+                <small>Outbreak &amp; treatment</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="trace-log" id="trace-log" aria-live="polite">
+            <div class="trace-empty">
+              Select a location and crop, then launch the Multi-Agent Analysis to observe live tool calls, agent reflections, and conflict resolution.
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Column: Multi-Agent Intelligence Output -->
+      <section class="main-panel">
+        <!-- Executive Synthesis Banner -->
+        <article class="card synthesis-card" id="synthesis-card">
+          <div class="synthesis-top">
+            <div>
+              <div class="eyebrow">ORCHESTRATOR FINAL RECOMMENDATION</div>
+              <h1 id="synthesis-headline">Ready for Multi-Agent Farm Analysis</h1>
+              <p id="synthesis-summary" class="synthesis-summary">
+                Our 4 specialized AI agents combine live weather patterns, market volatility simulations, and pest epidemiology to recommend the most profitable, climate-resilient strategy for your crop.
+              </p>
+            </div>
+            <div class="overall-score-box">
+              <div class="score-ring" id="overall-score-ring">--</div>
+              <span>AgriPulse Index</span>
+            </div>
+          </div>
+
+          <div class="kpi-strip" id="kpi-strip">
+            <div class="kpi-item">
+              <span class="kpi-label">Climate Fit</span>
+              <strong class="kpi-value" id="kpi-climate">--</strong>
+              <small id="kpi-climate-sub">Awaiting forecast</small>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label">Est. Net Profit</span>
+              <strong class="kpi-value" id="kpi-profit">--</strong>
+              <small id="kpi-profit-sub">Base case projection</small>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label">Market Risk</span>
+              <strong class="kpi-value" id="kpi-risk">--</strong>
+              <small id="kpi-risk-sub">Volatility index</small>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label">Pest Threat</span>
+              <strong class="kpi-value" id="kpi-pest">--</strong>
+              <small id="kpi-pest-sub">Climate-adjusted</small>
+            </div>
+          </div>
+
+          <div class="conflict-banner" id="conflict-banner" hidden>
+            <div class="conflict-title">Agentic Trade-Off &amp; Acreage Strategy</div>
+            <p id="conflict-text"></p>
+          </div>
+        </article>
+
+        <!-- Three Specialist Agent Cards -->
+        <div class="agents-grid">
+          <!-- Climate Agent Output -->
+          <article class="card specialist-card" id="climate-card">
+            <div class="card-header">
+              <div>
+                <span class="agent-tag climate">Climate Agent</span>
+                <h3>Weather &amp; Agro-Climate Fit</h3>
+              </div>
+              <span class="score-pill" id="climate-badge">--</span>
+            </div>
+
+            <div class="weather-strip" id="weather-strip">
+              <div class="weather-stat">
+                <span>Current Temp</span>
+                <strong id="w-temp">--</strong>
+              </div>
+              <div class="weather-stat">
+                <span>Humidity</span>
+                <strong id="w-humidity">--</strong>
+              </div>
+              <div class="weather-stat">
+                <span>7-Day Rain</span>
+                <strong id="w-rain">--</strong>
+              </div>
+              <div class="weather-stat">
+                <span>Ideal Window</span>
+                <strong id="w-window">--</strong>
+              </div>
+            </div>
+
+            <div class="chart-box" id="climate-chart-box"></div>
+            <ul class="advice-list" id="climate-advice"></ul>
+          </article>
+
+          <!-- Market & Profit Risk Agent Output -->
+          <article class="card specialist-card" id="market-card">
+            <div class="card-header">
+              <div>
+                <span class="agent-tag market">Market Risk Agent</span>
+                <h3>Profitability &amp; Risk Stress Test</h3>
+              </div>
+              <span class="score-pill" id="market-badge">--</span>
+            </div>
+
+            <div class="economics-grid" id="economics-grid">
+              <div class="econ-stat">
+                <span>Input Cost</span>
+                <strong id="m-cost">--</strong>
+              </div>
+              <div class="econ-stat">
+                <span>Expected Yield</span>
+                <strong id="m-yield">--</strong>
+              </div>
+              <div class="econ-stat">
+                <span>Projected ROI</span>
+                <strong id="m-roi">--</strong>
+              </div>
+              <div class="econ-stat">
+                <span>Break-even Price</span>
+                <strong id="m-breakeven">--</strong>
+              </div>
+            </div>
+
+            <div class="chart-box" id="market-chart-box"></div>
+            <ul class="advice-list" id="market-advice"></ul>
+          </article>
+        </div>
+
+        <!-- Pest & Crop Health Agent Full-Width Card -->
+        <article class="card pest-card" id="pest-card">
+          <div class="card-header">
+            <div>
+              <span class="agent-tag pest">Pest &amp; Crop Health Agent</span>
+              <h3>Pest Forecast, Symptom Diagnosis &amp; IPM Action Plan</h3>
+            </div>
+            <span class="score-pill" id="pest-badge">--</span>
+          </div>
+
+          <div class="symptom-diagnosis-box" id="symptom-diagnosis-box" hidden>
+            <div class="diag-header">
+              <strong>Symptom Triage Match</strong>
+              <span id="diag-confidence" class="chip"></span>
+            </div>
+            <p id="diag-summary"></p>
+          </div>
+
+          <div class="pest-grid" id="pest-grid"></div>
+        </article>
+
+        <!-- Alternative Crops & Diversification Comparison -->
+        <article class="card comparison-card">
+          <div class="card-header">
+            <div>
+              <span class="agent-tag orch">Portfolio Optimizer</span>
+              <h3>AI-Ranked Crop Alternatives for Your Climate &amp; Risk Profile</h3>
+            </div>
+            <span class="chip">Click a crop to inspect</span>
+          </div>
+          <div class="table-wrap">
+            <table class="comparison-table" id="comparison-table">
+              <thead>
+                <tr>
+                  <th>Crop</th>
+                  <th>Climate Fit</th>
+                  <th>Est. Net Profit</th>
+                  <th>Market Risk</th>
+                  <th>Pest Pressure</th>
+                  <th>Agent Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Interactive Agentic Copilot Chat -->
+        <article class="card copilot-card">
+          <div class="card-header">
+            <div>
+              <span class="agent-tag orch">Interactive Copilot</span>
+              <h3>Ask the Multi-Agent Team</h3>
+            </div>
+            <span class="chip" id="llm-mode-chip">Autonomous Rule + Tool Engine</span>
+          </div>
+
+          <div class="copilot-prompts">
+            <button type="button" class="prompt-pill" data-q="What happens to my profit if market prices drop 20%?">
+              What if market prices drop 20%?
+            </button>
+            <button type="button" class="prompt-pill" data-q="Which organic pest control works best in humid weather?">
+              Organic pest control for humid weather?
+            </button>
+            <button type="button" class="prompt-pill" data-q="Should I split my acreage with a low-risk companion crop?">
+              Should I split acreage to reduce risk?
+            </button>
+            <button type="button" class="prompt-pill" data-q="What is the best irrigation & sowing schedule right now?">
+              Best irrigation &amp; sowing schedule?
+            </button>
+          </div>
+
+          <div class="chat-feed" id="chat-feed">
+            <div class="chat-msg assistant">
+              <div class="chat-sender">AgriMind Orchestrator</div>
+              <div class="chat-body">
+                Ask me anything about your crop, sudden weather changes, market hedging, or pest symptoms. I will automatically dispatch the right specialist agents to investigate.
+              </div>
+            </div>
+          </div>
+
+          <form class="chat-form" id="chat-form">
+            <input
+              id="chat-input"
+              type="text"
+              placeholder="Ask about climate impact, profit margins, market risk, or pest symptoms..."
+              required
+            />
+            <button type="submit" class="btn btn-primary">Send to Agents</button>
+          </form>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Optional Gemini API Key Modal -->
+  <dialog id="api-modal" class="modal">
+    <form method="dialog" class="modal-card">
+      <div class="card-header">
+        <h3>AI Engine Configuration</h3>
+        <button type="button" class="btn btn-icon" id="btn-close-modal">✕</button>
+      </div>
+      <p class="modal-desc">
+        AgriPulse runs 100% locally with its built-in Multi-Agent Agronomic Engine + live Open-Meteo weather tools. Optionally, add a Google Gemini API key (stored only in your browser's localStorage) to unlock generative LLM synthesis for custom questions and exotic crops.
+      </p>
+      <div class="field">
+        <label for="input-gemini-key">Gemini API Key (Optional)</label>
+        <input id="input-gemini-key" type="password" placeholder="AIza..." autocomplete="off" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-clear-key">Use Built-In Engine Only</button>
+        <button type="button" class="btn btn-primary" id="btn-save-key">Save Settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script defer src="./data/crops.js"></script>
+  <script defer src="./agents/tools.js"></script>
+  <script defer src="./agents/orchestrator.js"></script>
+  <script defer src="./ui/charts.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
